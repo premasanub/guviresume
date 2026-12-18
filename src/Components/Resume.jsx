@@ -200,7 +200,6 @@ function Resume() {
   );
 
   
-// DOWNLOAD SINGLE PAGE PDF
 
 
 
@@ -218,52 +217,127 @@ const downloadPDF = async () => {
       scrollX: 0,
       scrollY: 0,
       windowWidth: 1000,
+
       onclone: (doc) => {
         const clonedResume =
           doc.getElementById("resume-preview");
 
+        if (!clonedResume) return;
+
         clonedResume.style.width = "850px";
         clonedResume.style.maxWidth = "none";
         clonedResume.style.margin = "0";
+        clonedResume.style.padding = "25px";
         clonedResume.style.boxSizing = "border-box";
+        clonedResume.style.minHeight = "auto";
+        clonedResume.style.height = "auto";
         clonedResume.style.overflow = "visible";
+
+        // Header
+        const headerTitle =
+          clonedResume.querySelector(".resume-header h1");
+
+        if (headerTitle) {
+          headerTitle.style.fontSize = "30px";
+        }
+
+        // Paragraph font size
+        clonedResume.querySelectorAll("p").forEach((el) => {
+          el.style.fontSize = "17px";
+          el.style.lineHeight = "1.4";
+        });
+
+        // Section headings
+        clonedResume.querySelectorAll(".resume-section h2").forEach((el) => {
+          el.style.fontSize = "19px";
+          el.style.marginBottom = "7px";
+          el.style.paddingBottom = "4px";
+        });
+
+        // Project headings
+        clonedResume.querySelectorAll(".project-item h3").forEach((el) => {
+          el.style.fontSize = "20px";
+          el.style.marginBottom = "6px";
+        });
+
+        // Bullet points
+        clonedResume.querySelectorAll(".project-description").forEach((ul) => {
+          ul.style.display = "block";
+          ul.style.listStyle = "none";
+          ul.style.paddingLeft = "0";
+          ul.style.margin = "6px 0";
+        });
+
+        clonedResume.querySelectorAll(".project-description li").forEach((li) => {
+          li.style.display = "block";
+          li.style.listStyle = "none";
+          li.style.fontSize = "17px";
+          li.style.lineHeight = "1.4";
+          li.style.marginBottom = "3px";
+          li.style.paddingLeft = "18px";
+          li.style.position = "relative";
+
+          const bullet = doc.createElement("span");
+          bullet.textContent = "•";
+          bullet.style.position = "absolute";
+          bullet.style.left = "0";
+          bullet.style.top = "0";
+          bullet.style.fontSize = "17px";
+          bullet.style.color = "#334155";
+
+          li.insertBefore(bullet, li.firstChild);
+        });
+
+        // Technologies
+        clonedResume.querySelectorAll(".project-technologies").forEach((el) => {
+          el.style.fontSize = "14px";
+          el.style.lineHeight = "1.4";
+        });
+
+        // Spacing
+        clonedResume.querySelectorAll(".resume-section").forEach((el) => {
+          el.style.marginBottom = "12px";
+        });
+
+        clonedResume.querySelectorAll(".project-item").forEach((el) => {
+          el.style.marginBottom = "12px";
+        });
+
+        const header = clonedResume.querySelector(".resume-header");
+
+        if (header) {
+          header.style.paddingBottom = "10px";
+          header.style.marginBottom = "12px";
+        }
       },
     });
 
-    const pdf = new jsPDF("p", "mm", "a4");
-
+    // PDF dimensions
     const pageWidth = 210;
-    const pageHeight = 297;
     const margin = 5;
 
-    const availableWidth = pageWidth - margin * 2;
-    const availableHeight = pageHeight - margin * 2;
+    const imageWidth = pageWidth - margin * 2;
 
-    // Full available A4 width
-    const imageWidth = availableWidth;
-
+    // Maintain original font size and aspect ratio
     const imageHeight =
       (canvas.height / canvas.width) * imageWidth;
 
-    // Fit height only when required
-    const finalScale = Math.min(
-      1,
-      availableHeight / imageHeight
-    );
+    // Custom height to fit complete resume on ONE page
+    const pageHeight = imageHeight + margin * 2;
 
-    const finalWidth = imageWidth * finalScale;
-    const finalHeight = imageHeight * finalScale;
-
-    const x = (pageWidth - finalWidth) / 2;
-    const y = margin;
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: [pageWidth, pageHeight],
+    });
 
     pdf.addImage(
       canvas.toDataURL("image/png"),
       "PNG",
-      x,
-      y,
-      finalWidth,
-      finalHeight
+      margin,
+      margin,
+      imageWidth,
+      imageHeight
     );
 
     const fileName = (form.name || "My_Resume")
