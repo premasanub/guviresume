@@ -18,6 +18,8 @@ import {
   FaFilePdf,
 } from "react-icons/fa";
 
+const PDF_SCALE = 3;
+
 function Resume() {
   // PERSONAL INFORMATION
   const [form, setForm] = useState({
@@ -39,7 +41,8 @@ function Resume() {
     tools: "Git, GitHub, VS Code, Postman",
     ai: "AI Agents, Prompt Engineering",
 
-    certificate: "Full Stack Developer Certification - GUVI",
+    certificate:
+      "IIT-Pravartak Certified Full Stack Development Course With AI Tools",
     certificateLink: "",
   });
 
@@ -60,7 +63,8 @@ function Resume() {
       type: "React.js Application",
       description:
         "Developed an invoice management application with create, edit, delete, and preview functionality.\nImplemented automatic calculations and invoice total generation.\nIntegrated PDF download functionality for invoices.",
-      technologies: "React.js, JavaScript, Tailwind CSS, jsPDF",
+      technologies:
+        "React.js, JavaScript, Tailwind CSS, jsPDF",
       liveDemo: "",
       github: "",
     },
@@ -79,7 +83,8 @@ function Resume() {
   // EDUCATION DETAILS
   const [education, setEducation] = useState([
     {
-      degree: "Bachelor of Engineering - Computer Science and Engineering",
+      degree:
+        "Bachelor of Engineering - Computer Science and Engineering",
       college: "Sams College of Engineering and Technology",
       year: "2015",
       location: "Chennai, India",
@@ -162,11 +167,15 @@ function Resume() {
 
   // FORMAT URL
   const openLink = (url) => {
-    if (!url) return "#";
+    if (!url || !url.trim()) return "";
 
-    return /^https?:\/\//i.test(url)
-      ? url
-      : `https://${url}`;
+    const value = url.trim();
+
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(value)) {
+      return value;
+    }
+
+    return `https://${value}`;
   };
 
   // REUSABLE INPUT
@@ -199,166 +208,227 @@ function Resume() {
     </div>
   );
 
-  
+  // DOWNLOAD PDF
+  const downloadPDF = async () => {
+    const resume = document.getElementById("resume-preview");
 
+    if (!resume) {
+      alert("Resume preview not found.");
+      return;
+    }
 
+    try {
+      let pdfLinks = [];
 
-const downloadPDF = async () => {
-  const resume = document.getElementById("resume-preview");
+      const canvas = await html2canvas(resume, {
+        scale: PDF_SCALE,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: 1000,
 
-  if (!resume) return;
+        onclone: (doc) => {
+          const clonedResume =
+            doc.getElementById("resume-preview");
 
-  try {
-    const canvas = await html2canvas(resume, {
-      scale: 3,
-      useCORS: true,
-      backgroundColor: "#ffffff",
-      logging: false,
-      scrollX: 0,
-      scrollY: 0,
-      windowWidth: 1000,
+          if (!clonedResume) return;
 
-      onclone: (doc) => {
-        const clonedResume =
-          doc.getElementById("resume-preview");
+          // Resume dimensions
+          clonedResume.style.width = "850px";
+          clonedResume.style.maxWidth = "none";
+          clonedResume.style.margin = "0";
+          clonedResume.style.padding = "25px";
+          clonedResume.style.boxSizing = "border-box";
+          clonedResume.style.minHeight = "auto";
+          clonedResume.style.height = "auto";
+          clonedResume.style.overflow = "visible";
 
-        if (!clonedResume) return;
+          // Header
+          const headerTitle =
+            clonedResume.querySelector(".resume-header h1");
 
-        clonedResume.style.width = "850px";
-        clonedResume.style.maxWidth = "none";
-        clonedResume.style.margin = "0";
-        clonedResume.style.padding = "25px";
-        clonedResume.style.boxSizing = "border-box";
-        clonedResume.style.minHeight = "auto";
-        clonedResume.style.height = "auto";
-        clonedResume.style.overflow = "visible";
+          if (headerTitle) {
+            headerTitle.style.fontSize = "30px";
+          }
 
-        // Header
-        const headerTitle =
-          clonedResume.querySelector(".resume-header h1");
+          // Paragraph font size
+          clonedResume.querySelectorAll("p").forEach((el) => {
+            el.style.fontSize = "17px";
+            el.style.lineHeight = "1.4";
+          });
 
-        if (headerTitle) {
-          headerTitle.style.fontSize = "30px";
-        }
+          // Section headings
+          clonedResume
+            .querySelectorAll(".resume-section h2")
+            .forEach((el) => {
+              el.style.fontSize = "19px";
+              el.style.marginBottom = "7px";
+              el.style.paddingBottom = "4px";
+            });
 
-        // Paragraph font size
-        clonedResume.querySelectorAll("p").forEach((el) => {
-          el.style.fontSize = "17px";
-          el.style.lineHeight = "1.4";
-        });
+          // Project headings
+          clonedResume
+            .querySelectorAll(".project-item h3")
+            .forEach((el) => {
+              el.style.fontSize = "20px";
+              el.style.marginBottom = "6px";
+            });
 
-        // Section headings
-        clonedResume.querySelectorAll(".resume-section h2").forEach((el) => {
-          el.style.fontSize = "19px";
-          el.style.marginBottom = "7px";
-          el.style.paddingBottom = "4px";
-        });
+          // Bullet points
+          clonedResume
+            .querySelectorAll(".project-description")
+            .forEach((ul) => {
+              ul.style.display = "block";
+              ul.style.listStyle = "none";
+              ul.style.paddingLeft = "0";
+              ul.style.margin = "6px 0";
+            });
 
-        // Project headings
-        clonedResume.querySelectorAll(".project-item h3").forEach((el) => {
-          el.style.fontSize = "20px";
-          el.style.marginBottom = "6px";
-        });
+          clonedResume
+            .querySelectorAll(".project-description li")
+            .forEach((li) => {
+              li.style.display = "block";
+              li.style.listStyle = "none";
+              li.style.fontSize = "17px";
+              li.style.lineHeight = "1.4";
+              li.style.marginBottom = "3px";
+              li.style.paddingLeft = "18px";
+              li.style.position = "relative";
 
-        // Bullet points
-        clonedResume.querySelectorAll(".project-description").forEach((ul) => {
-          ul.style.display = "block";
-          ul.style.listStyle = "none";
-          ul.style.paddingLeft = "0";
-          ul.style.margin = "6px 0";
-        });
+              const bullet = doc.createElement("span");
 
-        clonedResume.querySelectorAll(".project-description li").forEach((li) => {
-          li.style.display = "block";
-          li.style.listStyle = "none";
-          li.style.fontSize = "17px";
-          li.style.lineHeight = "1.4";
-          li.style.marginBottom = "3px";
-          li.style.paddingLeft = "18px";
-          li.style.position = "relative";
+              bullet.textContent = "•";
+              bullet.style.position = "absolute";
+              bullet.style.left = "0";
+              bullet.style.top = "0";
+              bullet.style.fontSize = "17px";
+              bullet.style.color = "#334155";
 
-          const bullet = doc.createElement("span");
-          bullet.textContent = "•";
-          bullet.style.position = "absolute";
-          bullet.style.left = "0";
-          bullet.style.top = "0";
-          bullet.style.fontSize = "17px";
-          bullet.style.color = "#334155";
+              li.insertBefore(bullet, li.firstChild);
+            });
 
-          li.insertBefore(bullet, li.firstChild);
-        });
+          // Technologies
+          clonedResume
+            .querySelectorAll(".project-technologies")
+            .forEach((el) => {
+              el.style.fontSize = "14px";
+              el.style.lineHeight = "1.4";
+            });
 
-        // Technologies
-        clonedResume.querySelectorAll(".project-technologies").forEach((el) => {
-          el.style.fontSize = "14px";
-          el.style.lineHeight = "1.4";
-        });
+          // Section spacing
+          clonedResume
+            .querySelectorAll(".resume-section")
+            .forEach((el) => {
+              el.style.marginBottom = "12px";
+            });
 
-        // Spacing
-        clonedResume.querySelectorAll(".resume-section").forEach((el) => {
-          el.style.marginBottom = "12px";
-        });
+          clonedResume
+            .querySelectorAll(".project-item")
+            .forEach((el) => {
+              el.style.marginBottom = "12px";
+            });
 
-        clonedResume.querySelectorAll(".project-item").forEach((el) => {
-          el.style.marginBottom = "12px";
-        });
+          // Header spacing
+          const header =
+            clonedResume.querySelector(".resume-header");
 
-        const header = clonedResume.querySelector(".resume-header");
+          if (header) {
+            header.style.paddingBottom = "10px";
+            header.style.marginBottom = "12px";
+          }
 
-        if (header) {
-          header.style.paddingBottom = "10px";
-          header.style.marginBottom = "12px";
-        }
-      },
-    });
+          // Collect clickable links
+          const resumeRect =
+            clonedResume.getBoundingClientRect();
 
-    // PDF dimensions
-    const pageWidth = 210;
-    const margin = 5;
+          pdfLinks = Array.from(
+            clonedResume.querySelectorAll("a[href]")
+          )
+            .map((link) => {
+              const rect = link.getBoundingClientRect();
 
-    const imageWidth = pageWidth - margin * 2;
+              return {
+                url: link.href,
+                x: rect.left - resumeRect.left,
+                y: rect.top - resumeRect.top,
+                width: rect.width,
+                height: rect.height,
+              };
+            })
+            .filter(
+              (link) =>
+                link.url &&
+                link.url !== "#" &&
+                link.width > 0 &&
+                link.height > 0
+            );
+        },
+      });
 
-    // Maintain original font size and aspect ratio
-    const imageHeight =
-      (canvas.height / canvas.width) * imageWidth;
+      // PDF page dimensions
+      const pageWidth = 210;
+      const margin = 5;
 
-    // Custom height to fit complete resume on ONE page
-    const pageHeight = imageHeight + margin * 2;
+      const imageWidth = pageWidth - margin * 2;
 
-    const pdf = new jsPDF({
-      orientation: "portrait",
-      unit: "mm",
-      format: [pageWidth, pageHeight],
-    });
+      // Calculate image height without shrinking
+      const imageHeight =
+        (canvas.height / canvas.width) * imageWidth;
 
-    pdf.addImage(
-      canvas.toDataURL("image/png"),
-      "PNG",
-      margin,
-      margin,
-      imageWidth,
-      imageHeight
-    );
+      // Custom page height for complete resume
+      const pageHeight = imageHeight + margin * 2;
 
-    const fileName = (form.name || "My_Resume")
-      .trim()
-      .replace(/\s+/g, "_");
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: [pageWidth, pageHeight],
+      });
 
-    pdf.save(`${fileName}_Resume.pdf`);
+      // Add resume image
+      pdf.addImage(
+        canvas.toDataURL("image/png"),
+        "PNG",
+        margin,
+        margin,
+        imageWidth,
+        imageHeight
+      );
 
-  } catch (error) {
-    console.error("PDF download failed:", error);
-    alert("PDF download failed. Please try again.");
-  }
-};
+      // Add clickable link areas
+      const cssCanvasWidth = canvas.width / PDF_SCALE;
+      const ratio = imageWidth / cssCanvasWidth;
 
+      pdfLinks.forEach((link) => {
+        pdf.link(
+          margin + link.x * ratio,
+          margin + link.y * ratio,
+          link.width * ratio,
+          link.height * ratio,
+          {
+            url: link.url,
+          }
+        );
+      });
 
+      // Save PDF
+      const fileName = (form.name || "My_Resume")
+        .trim()
+        .replace(/\s+/g, "_");
+
+      pdf.save(`${fileName}_Resume.pdf`);
+
+    } catch (error) {
+      console.error("PDF download failed:", error);
+      alert("PDF download failed. Please try again.");
+    }
+  };
 
   return (
     <div className="builder-container">
 
       {/* LEFT SIDE FORM */}
-
       <div className="form-container">
 
         <h1>Resume Builder</h1>
@@ -368,7 +438,6 @@ const downloadPDF = async () => {
         </p>
 
         {/* PERSONAL INFORMATION */}
-
         <h2>Personal Information</h2>
 
         <InputField label="Full Name" name="name" />
@@ -380,7 +449,6 @@ const downloadPDF = async () => {
         <InputField label="Portfolio URL" name="portfolio" />
 
         {/* PROFESSIONAL SUMMARY */}
-
         <h2>Professional Summary</h2>
 
         <TextField
@@ -389,7 +457,6 @@ const downloadPDF = async () => {
         />
 
         {/* SKILLS */}
-
         <h2>Skill Set</h2>
 
         <InputField label="Frontend" name="frontend" />
@@ -409,7 +476,6 @@ const downloadPDF = async () => {
         />
 
         {/* PROJECTS */}
-
         <h2>Projects</h2>
 
         {projects.map((project, index) => (
@@ -514,7 +580,6 @@ const downloadPDF = async () => {
         </button>
 
         {/* EDUCATION */}
-
         <h2>Education</h2>
 
         {education.map((item, index) => (
@@ -568,7 +633,6 @@ const downloadPDF = async () => {
         </button>
 
         {/* CERTIFICATIONS */}
-
         <h2>Certifications</h2>
 
         <InputField
@@ -584,7 +648,6 @@ const downloadPDF = async () => {
       </div>
 
       {/* RIGHT SIDE PREVIEW */}
-
       <div className="preview-container">
 
         <div className="preview-top">
@@ -601,7 +664,6 @@ const downloadPDF = async () => {
         <div className="resume-page" id="resume-preview">
 
           {/* HEADER */}
-
           <header className="resume-header">
 
             <h1>{form.name || "YOUR NAME"}</h1>
@@ -660,7 +722,6 @@ const downloadPDF = async () => {
           </header>
 
           {/* PROFESSIONAL SUMMARY */}
-
           {form.summary && (
             <section className="resume-section">
               <h2>Professional Summary</h2>
@@ -669,7 +730,6 @@ const downloadPDF = async () => {
           )}
 
           {/* SKILLS */}
-
           <section className="resume-section">
 
             <h2>Skill Set</h2>
@@ -695,7 +755,6 @@ const downloadPDF = async () => {
           </section>
 
           {/* PROJECTS */}
-
           {projects.some((project) => project.name.trim()) && (
             <section className="resume-section">
 
@@ -717,6 +776,18 @@ const downloadPDF = async () => {
                           title="Open live demo"
                         >
                           <FaExternalLinkAlt />
+                        </a>
+                      )}
+
+                      {project.github && (
+                        <a
+                          className="project-link"
+                          href={openLink(project.github)}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Open GitHub repository"
+                        >
+                          <FaGithub />
                         </a>
                       )}
                     </h3>
@@ -745,32 +816,6 @@ const downloadPDF = async () => {
                       </p>
                     )}
 
-                    {/* {project.liveDemo && (
-                      <p className="project-url">
-                        <strong>Live Demo:</strong>{" "}
-                        <a
-                          href={openLink(project.liveDemo)}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {project.liveDemo}
-                        </a>
-                      </p>
-                    )} */}
-
-                    {/* {project.github && (
-                      <p className="project-url">
-                        <strong>GitHub:</strong>{" "}
-                        <a
-                          href={openLink(project.github)}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {project.github}
-                        </a>
-                      </p>
-                    )} */}
-
                   </div>
                 )
               )}
@@ -779,7 +824,6 @@ const downloadPDF = async () => {
           )}
 
           {/* EDUCATION */}
-
           {education.some(
             (item) => item.degree || item.college
           ) && (
@@ -798,6 +842,7 @@ const downloadPDF = async () => {
 
                     <div>
                       <h3>{item.degree}</h3>
+
                       <p className="project-type">
                         {item.college}
                       </p>
@@ -811,7 +856,6 @@ const downloadPDF = async () => {
           )}
 
           {/* CERTIFICATIONS */}
-
           {form.certificate && (
             <section className="resume-section">
 
@@ -819,7 +863,7 @@ const downloadPDF = async () => {
 
               <div className="certificate-row">
 
-                <span>IIT-Pravartak Certified Full Stack Development Course With AI Tools</span>
+                <span>{form.certificate}</span>
 
                 {form.certificateLink.trim() && (
                   <a
@@ -845,3 +889,4 @@ const downloadPDF = async () => {
 }
 
 export default Resume;
+
